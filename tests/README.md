@@ -412,6 +412,15 @@ only the selected source/account in the existing version-1 record. Account-clean
 leave that record unchanged for retry, matching the original cleanup-before-generation flow.
 Concurrent configure/revert and queued old-account cleanup are not supported.
 
+`test_desktop_mdm.py` covers macOS-only/root CLI guards, provisioning without a Cowork
+account, string-encoded machine policy, shared command bindings without admin credentials,
+managed skill assets/connectors, one native registration, explicit update and deferred
+removal, interrupted-account cleanup, foreign-file preservation, rollback, dry run, and
+reuse of provisioning authentication. It reuses the temporary filesystem transaction fixture;
+workspace APIs, machine ownership, launchd, and Claude's registry/cache commands are simulated.
+This does not establish native macOS MDM, launchd, fresh-user GUI login, or tool/skill execution.
+The rollout checklist is in `docs/claude-desktop-mdm.md`.
+
 `connector_behavior/test_connector_skill.py` is an explicitly selected live-model suite.
 It checks that Claude uses an available Slack tool despite a stale disconnect notice, actually
 waits and then uses a tool exposed after resume, and performs the bounded wait before reporting
