@@ -203,7 +203,8 @@ normal bundle writers; provisioning reuses one token. The login job performs nat
 refresh without authentication, recording pending installs before native commands; Desktop
 uses each user's own OAuth profile. `revert --mdm-desktop` removes policy/source but retains
 the disabled deployment, helper, and agent for logged-out users' deferred cleanup. Foreign or
-edited machine files are preserved. Windows MDM and shared-runtime installation are not
+edited policy/helper files are preserved; the generated root marketplace is fully replaced.
+Windows MDM and shared-runtime installation are not
 implemented. See `docs/claude-desktop-mdm.md` for prerequisites and native validation gaps.
 Cowork uses short service-first aliases for generated UC MCP names, with collision qualifiers;
 custom registration names and full proxy URLs are preserved. Its name and display name
