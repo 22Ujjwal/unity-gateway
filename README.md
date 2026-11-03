@@ -156,7 +156,7 @@ ug configure --profile DEFAULT --agents claude,codex
 ug configure --user
 ```
 
-`--global` (the default) writes the machine-wide Claude Code and Codex managed settings with sudo,
+By default, configure writes the machine-wide Claude Code and Codex managed settings with sudo,
 with or without a terminal: run headless as root (or with passwordless sudo), since a write that
 can't be authorized fails the command.
 `--user` skips them, like `UG_SKIP_OS_SETTINGS`, and needs no sudo; use it when you launch through
@@ -164,21 +164,24 @@ can't be authorized fails the command.
 there and the agents apply their native precedence. Configure fails while a managed file for the agent exists, since managed settings take
 precedence; later launches use whatever files are present.
 The choice is saved for launches after a successful configure; `ug configure` without `--user`
-and `ug revert` return to `--global`.
+and `ug revert` restore machine-wide writes alongside user settings.
 `--user` also fails for a workspace that publishes a managed config, which must be installed
-machine-wide; use `--global` for it.
+machine-wide; use configure without `--user` for it.
 
-On macOS and Windows, global configure also publishes Claude Desktop's generated marketplace
+On macOS and Windows, configure without a scope flag also publishes Claude Desktop's generated marketplace
 into a root-owned UnityGateway directory, retaining the user source copy. It registers only
 the root source through the normal user-level Cowork loader and explicitly refreshes the
 installed plugin. `--user` registers the user source and leaves root files untouched. The
 Desktop connection profile and authentication remain user-local; this is not MDM policy.
-Both paths require an initialized Cowork account. See
+Both paths require Desktop's local account/org directory; no previous Cowork task is required. See
 [Desktop plugin installation](docs/claude-desktop.md#cowork-workspace-skills-and-mcp-servers).
 
-For macOS MDM deployment, run `ug configure --agents claude --mdm-desktop --workspace <url>`
+For macOS MDM deployment, run `ug configure --agents claude --global --workspace <url>`
 as root with a preinstalled shared runtime. This publishes Desktop's managed plist and root
 marketplace, then refreshes each user's normal plugin registration through a LaunchAgent.
+It leaves Desktop's user profile and marketplace source unchanged. Windows and Linux skip
+Desktop under `--global`. `--mdm-desktop` remains available for Desktop-only provisioning,
+without configuring Claude Code or other agents.
 Provisioning credentials stay separate from users' Desktop authentication.
 See [MDM prerequisites, deployment, and validation](docs/claude-desktop-mdm.md).
 

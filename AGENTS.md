@@ -170,9 +170,9 @@ Claude setup also installs a generated Cowork plugin containing only the current
 workspace's managed and user-downloaded home-level skills and Claude-targeted MCP servers.
 Downloaded skill additions and removals resync the plugin; project-local,
 user-authored, and other-workspace skills are excluded. The user-scope source lives at
-`~/.ucode/claude-cowork-marketplace`. All scopes require an initialized Cowork account/org
+`~/.ucode/claude-cowork-marketplace`. Default and user scopes require Desktop's local account/org directory
 and use scoped `claude plugin ... --cowork --json` with `CLAUDE_CONFIG_DIR`.
-Default/global scope on macOS and Windows additionally publishes the identical marketplace
+Default (no-flag) scope on macOS and Windows additionally publishes the identical marketplace
 under the root-owned UnityGateway directory and registers that source. User scope, Linux,
 and `UG_SKIP_OS_SETTINGS` register the user source and leave root files untouched. There is
 one active UG marketplace registration per selected account/org, even when both sources
@@ -190,7 +190,11 @@ root copy. Native refresh failures leave generated sources and tracking state fo
 The existing user-source writer retains its staged replacement and rollback. User-scope
 revert leaves the root bundle; global revert removes both sources. Explicit MCP/skill changes
 resync the selected path; launches do not.
-The separate macOS `--mdm-desktop` mode requires root and preinstalled, root-owned shared
+Explicit `--global` configures Desktop through macOS MDM, using the command-local
+`machine_wide_only` switch also used by CLI-agent scope handling. No-flag configure
+still writes both marketplace sources, even when saved scope is `global`. Windows/Linux
+skip Desktop under `--global`; macOS provisioning errors fail the command. The separate
+`--mdm-desktop` mode retains Desktop-only provisioning. Both MDM paths require root and preinstalled, root-owned shared
 UG/Python, Databricks CLI, and Claude CLI runtimes. It writes the whole machine plist at
 `/Library/Managed Preferences/com.anthropic.claudefordesktop.plist`, the root marketplace,
 `UnityGateway/claude-desktop-mdm` helpers/state, and a per-user LaunchAgent. No admin-local

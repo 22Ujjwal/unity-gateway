@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 from ucode.agents.desktop.claude import (
@@ -18,6 +19,7 @@ from ucode.agents.desktop.cowork import configure_cowork, revert_cowork
 from ucode.config_io import is_dry_run
 from ucode.constants import MODEL_PROVIDER_SERVICE_HEADER, MODEL_SERVICE_PARENT_SCHEMA_HEADER
 from ucode.databricks import build_tool_base_url, get_databricks_token, list_anthropic_model_catalog
+from ucode.managed_files import machine_wide_only
 from ucode.state import get_provider_service
 from ucode.ui import print_note, print_success, print_warning
 from ucode.workspace import workspace_headers, workspace_id_args
@@ -27,6 +29,27 @@ _CLAUDE_MODEL_PATTERN = re.compile(r"\bclaude-", re.IGNORECASE)
 
 def configure_claude_desktop(state: dict, *, parent_schema: str | None = None) -> None:
     if sys.platform not in ("darwin", "win32", "linux"):
+        return
+    if machine_wide_only():
+        if sys.platform != "darwin":
+            print_note(
+                "Skipped Claude Desktop: --global MDM provisioning currently supports macOS only."
+            )
+            return
+        from ucode.agents.desktop import mdm
+
+        if state.get("use_pat") or state.get("custom_oauth"):
+            raise RuntimeError(
+                "Desktop MDM provisioning does not support PAT/custom OAuth profiles."
+            )
+        try:
+            mdm.configure(state["workspace"], state.get("profile"))
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(f"Desktop MDM provisioning failed: {exc}") from exc
+        if not is_dry_run():
+            print_success(
+                "Claude Desktop MDM deployment configured. Users authenticate when they open Desktop."
+            )
         return
     if is_dry_run():
         print_note("Would configure Claude Desktop alongside Claude Code.")
@@ -39,6 +62,8 @@ def configure_claude_desktop(state: dict, *, parent_schema: str | None = None) -
 
 def configure_claude_cowork(state: dict, mcp_servers: list[dict]) -> None:
     if sys.platform not in ("darwin", "win32", "linux"):
+        return
+    if machine_wide_only():
         return
     if is_dry_run():
         print_note("Would configure Claude Cowork workspace skills and MCP servers.")

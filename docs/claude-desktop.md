@@ -1,8 +1,10 @@
 # Claude Desktop through Unity Gateway
 
 For macOS fleet provisioning as root, use
-[`ug configure --agents claude --mdm-desktop`](claude-desktop-mdm.md).
-The behavior below describes ordinary configure without that flag.
+[`ug configure --agents claude --global`](claude-desktop-mdm.md).
+The behavior below describes configure without a scope flag or with `--user`.
+Explicit `--global` uses the macOS MDM path and leaves Desktop's user files unchanged;
+on Windows and Linux it skips Desktop. `--mdm-desktop` retains the Desktop-only MDM path.
 
 After Claude Code is successfully configured, `ug configure` also creates and
 selects a `Unity Gateway - <CLI profile name>` profile for Claude Desktop on macOS,
@@ -34,23 +36,23 @@ launches and `ug agents add` do not configure Desktop.
 ## Cowork workspace skills and MCP servers
 
 Both scopes generate the user marketplace at `~/.ucode/claude-cowork-marketplace`.
-Default `ug configure` (`--global`) on macOS and Windows also publishes the same bundle
+Default `ug configure` (no scope flag) on macOS and Windows also publishes the same bundle
 into a root-owned directory:
 
 - macOS: `/Library/Application Support/UnityGateway/claude-cowork-marketplace`
 - Windows: `%ProgramFiles%\UnityGateway\claude-cowork-marketplace`
 
-Global configure registers the root source. `--user`, `UG_SKIP_OS_SETTINGS`, and Linux
+Default configure registers the root source. `--user`, `UG_SKIP_OS_SETTINGS`, and Linux
 register the user source. Both use Desktop's normal user-level Cowork loader through
 `claude plugin ... --cowork --json`, with one `ug@unity-gateway-cowork` registration
 for the selected account/org. Keeping both source copies does not install two plugins.
 Switching scope replaces the source registration; `--user` leaves existing root files
 untouched.
 
-Start one Cowork task before configuring so Desktop creates its account/org directory.
+Open Desktop so it creates its local account/org directory; no prior Cowork task is required.
 Quit Desktop, run configure, then reopen it and start a new task. Ambiguous profiles
 warn without changes. Run configure as your normal user on macOS; UG uses its shared
-sudo session for root writes. Global configure on Windows requires an elevated terminal.
+sudo session for root writes. Default configure on Windows requires an elevated terminal.
 It does not fall back silently to user scope if the root write fails.
 
 The source contains `.claude-plugin/marketplace.json`, and under `plugins/ug` the
